@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 自动选品策略调研 · Temu 全托管贴纸</title>
+<style>
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;max-width:840px;margin:0 auto;padding:24px 18px 60px;color:#1a1a1a;line-height:1.75}
+h1{font-size:25px;line-height:1.35}h2{font-size:19px;margin-top:32px;border-left:4px solid #ff6b35;padding-left:10px}
+.meta{color:#888;font-size:13px}
+.verdict{background:#fff4ee;border:1px solid #ffd9c7;border-radius:10px;padding:14px 16px}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}
+td,th{border:1px solid #ddd;padding:7px 9px;text-align:left;vertical-align:top}th{background:#fafafa}
+code{background:#f4f4f4;padding:1px 6px;border-radius:4px}
+.warn{background:#fff8e6;border:1px solid #f0dfae;border-radius:10px;padding:12px 16px}
+ul{padding-left:20px}.src{font-size:13px;color:#666}
+</style></head><body>
+<h1>AI 自动选品策略调研</h1>
+<p class="meta">从商品数据库定期选出当季优质安全贴纸、二次创作、上新店铺 · 2026-12-26 · 数据经 Keenable 搜索接口搜集</p>
+
+<div class="verdict"><strong>核心结论：选品模型 = 硬门槛过滤 + 加权打分排序 + 小批量实测回灌。</strong>
+安全合规不参与加权，直接一票否决；其余维度加权打分，每周跑一次出候选榜；上新后 7–14 天实测数据回灌，修正权重。
+没有回灌的模型只会越选越偏。</div>
+
+<h2>一、整体流水线</h2>
+<ul>
+<li><strong>数据层</strong>：商品数据库（站内榜、竞品链接、历史自有款）+ 外部趋势（搜索热度、节庆日历）+ 成本库（生产、物流、核价记录）。</li>
+<li><strong>过滤层</strong>：安全与可行性硬门槛，不过直接淘汰，不打分。</li>
+<li><strong>打分层</strong>：六大参数模块加权，输出 0–100 分候选榜。</li>
+<li><strong>创作层</strong>：入选款做二次创作（改图案、换配色、组 SKU 包），生图质检后上新。</li>
+<li><strong>回灌层</strong>：上新后曝光、点击、转化、退货、ROI 回写数据库，调整权重与门槛。</li>
+</ul>
+
+<h2>二、硬门槛模块（一票否决）</h2>
+<table>
+<tr><th>门槛</th><th>判定</th></tr>
+<tr><td>IP 侵权</td><td>图案含品牌 logo、球队队徽、卡通形象、名人肖像、赛事标识 → 淘汰。字体与素材无商用授权 → 淘汰。</td></tr>
+<tr><td>平台禁限售</td><td>类目资质不符、目的国合规缺失（如欧盟负责人信息）→ 淘汰。</td></tr>
+<tr><td>利润底线</td><td>按预期核价测算 ROI 为负 → 淘汰，不靠走量赌。</td></tr>
+<tr><td>重复铺货</td><td>与自有在售款标题/图案重合度过高 → 合并或淘汰，不新增链接。</td></tr>
+<tr><td>生产可行性</td><td>工艺做不出、交期赶不上当季窗口 → 淘汰或顺延下一季。</td></tr>
+</table>
+<div class="warn">贴纸是印花载体，天然侵权高危。安全模块宁可错杀，不可放过：一次侵权下架伤店铺健康分，远贵于少卖一个款。</div>
+
+<h2>三、打分参数模块（建议权重）</h2>
+<table>
+<tr><th>模块</th><th>权重</th><th>看什么数据</th><th>要点</th></tr>
+<tr><td>需求趋势</td><td>20%</td><td>站内榜日/周/月销量环比、搜索热度斜率</td><td>看趋势不看总量。总销量高但日销连跌是已过峰值，跟进就是接盘。</td></tr>
+<tr><td>利润空间</td><td>25%</td><td>预期核价、生产成本、运费、退货率估算</td><td>全托管排名靠后拿量更贵，核价后毛利是第一权重。</td></tr>
+<tr><td>竞争密度</td><td>15%</td><td>同款链接数、头部集中度、价格带分布</td><td>同质化越重分越低；长尾细分图案加分。</td></tr>
+<tr><td>季节匹配</td><td>15%</td><td>节庆日历、类目季节曲线、生产提前期</td><td>当季款提前一个生产周期入选；圣诞、万圣、情人节、开学季各有窗口，错过即顺延。</td></tr>
+<tr><td>二次创作空间</td><td>15%</td><td>图案可改性、AI 生图还原度、差异化视觉点</td><td>能改出明显区别于原款、且生图稳定的加分；只能原样抄的降分。</td></tr>
+<tr><td>供应链稳定性</td><td>10%</td><td>交期波动、良品率、最小起订量</td><td>测款期优先低 MOQ，50–100 件试水。</td></tr>
+</table>
+<p>权重为行业通用模型与全托管场景修正后的建议值，须按自身供应链与历史数据回灌调整，不可照搬定死。</p>
+
+<h2>四、数据模块清单</h2>
+<table>
+<tr><th>数据模块</th><th>字段示例</th><th>更新频率</th></tr>
+<tr><td>商品主库</td><td>款号、图案标签、类目、SKU 组合、上架状态</td><td>上新/下架时</td></tr>
+<tr><td>市场行情</td><td>竞品价、站内榜销量与环比、搜索热度</td><td>每周</td></tr>
+<tr><td>成本利润</td><td>生产成本、运费、历史核价、退货扣罚</td><td>每周期</td></tr>
+<tr><td>季节日历</td><td>节庆节点、类目旺季曲线、生产提前期</td><td>每季</td></tr>
+<tr><td>安全审查</td><td>IP 风险标签、授权证明、禁限售标记</td><td>入选前必查</td></tr>
+<tr><td>实测回灌</td><td>曝光、点击率、转化率、退货率、单款 ROI</td><td>上新后 7/14 天</td></tr>
+</table>
+
+<h2>五、运行节奏建议</h2>
+<ul>
+<li><strong>每周跑榜</strong>：模型出 Top 20 候选，人工只审安全与创作方向，不逐款拍脑袋。</li>
+<li><strong>小批量测</strong>：每批上 3–5 款，JIT 或 50–100 件试水，7–14 天看数据。</li>
+<li><strong>达标放量</strong>：转化与 ROI 达线再补货 3–5 倍；不达线停备货，数据回灌。</li>
+<li><strong>每季校准</strong>：用一季实测结果重估权重，淘汰长期无效的参数。</li>
+</ul>
+
+<h2>六、风险提示</h2>
+<ul>
+<li>美区流量向半托管倾斜的说法在卖家圈流传（7:3），平台无正式通知，属未证实传言；全托管选品更要重核价后毛利与长尾测款。</li>
+<li>模型只负责排序，不负责判断侵权与审美；安全终审和二次创作方向必须留人工关口。</li>
+<li>二次创作要改出实质差异，换个颜色不算，既防侵权也防重复铺货判定。</li>
+</ul>
+
+<p class="src">主要来源：Keenable 搜索接口 2026-12-26 搜集，含 Temu 选品实操、AI 选品评分模型、POD 季节与侵权合规等公开资料；权重为多模型交叉后的建议值。</p>
+</body></html>
